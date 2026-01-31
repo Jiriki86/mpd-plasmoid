@@ -1,0 +1,17 @@
+include(KDECompilerSettings NO_POLICY_SCOPE)
+include(KDECMakeSettings)
+
+# Compile plugin into shared library
+set(mpdplugin_SRCS
+    mpditem.cpp
+    mpdplugin.cpp
+)
+
+add_library(mpdplugin SHARED ${mpdplugin_SRCS})
+target_link_libraries( mpdplugin
+    Qt6::Core
+    Qt6::Qml
+)
+
+install(TARGETS mpdplugin LIBRARY DESTINATION ${KDE_INSTALL_QMLDIR}/com/github/jiriki/mpdclient)
+install(FILES qmldir DESTINATION ${KDE_INSTALL_QMLDIR}/com/github/jiriki/mpdclient)

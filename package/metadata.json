@@ -1,0 +1,20 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Email": "toweber86@gmail.com",
+                "Name": "Tobias Weber"
+            }
+        ],
+        "Category": "Multimedia",
+        "Description": "Client to control mpd media playback",
+        "Icon": "audio-player",
+        "Id": "com.github.jiriki.mpdclient",
+        "Name": "MPD Client",
+        "Version": "1"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-API": "declarativeappletscript"
+}
