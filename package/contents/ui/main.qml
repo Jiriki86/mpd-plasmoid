@@ -8,14 +8,60 @@ PlasmoidItem{
 
     id: mpdPlasmoid
     objectName: "mpdPlasmoid"
+    width: 400
+    height: 200 
 
     MpdClient.MPDItem {
         id: mpdItem
-        number: 123
     }
 
-    PlasmaComponents.Button {
-        text: mpdItem.number
-        onClicked: mpdItem.randomize()
+    Column {
+        id: column
+        anchors.fill: parent
+
+        // album art if available
+        
+        // artist and title
+        PlasmaComponents.Label {
+            text: mpdItem.artist
+        }
+        PlasmaComponents.Label {
+            text: mpdItem.title
+        }
+
+        // current playback time of song
+
+        // buttons to toggle play/pause
+        // and select prev or next song
+        Row {
+            id: controlRow
+            anchors.horizontalCenter: column.horizontalCenter
+
+            PlasmaComponents.Button {
+                id: prev
+
+                text: "Prev"
+                enabled: mpdItem.mpdConnected
+                onClicked: mpdItem.previousSong()
+            }
+
+            PlasmaComponents.Button {
+                id: play 
+
+                text: "Play"
+                enabled: mpdItem.mpdConnected
+                onClicked: mpdItem.togglePlay()
+            }
+            
+            PlasmaComponents.Button {
+                id: next 
+
+                text: "next"
+                enabled: mpdItem.mpdConnected
+                onClicked: mpdItem.nextSong()
+            }
+
+        }
     }
+
 }

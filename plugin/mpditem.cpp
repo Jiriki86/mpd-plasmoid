@@ -8,30 +8,51 @@ MPDItem::MPDItem(QObject *parent)
     : QObject(parent)
     , m_number(0)
 {
-    qDebug() << "MPDItem() constructor";
+    m_mpdController = std::make_unique<MPDController>();
 }
 
-MPDItem::~MPDItem() = default;
-
-int MPDItem::number() const
+QString MPDItem::getTitle() const 
 {
-    return m_number;
+    if (m_mpdController->isConnected())
+    {
+        return QString::fromStdString(m_mpdController->getCurrentTitle());
+    }
+    return "";
 }
 
-void MPDItem::setNumber(int number)
+QString MPDItem::getArtist() const 
 {
-    if (number != m_number) {
-        m_number = number;
-        qDebug() << "setNumber" << m_number;
-        Q_EMIT numberChanged();
+    if (m_mpdController->isConnected())
+    {
+        return QString::fromStdString(m_mpdController->getCurrentArtist());
+    }
+    return "";
+}
+
+bool MPDItem::isConnected() const 
+{
+    return m_mpdController->isConnected();
+}
+
+void MPDItem::nextSong() 
+{
+    if(m_mpdController->runNext())
+    {
+        emit titleChanged();
+        emit artistChanged();
     }
 }
 
-void MPDItem::randomize()
+void MPDItem::previousSong() 
 {
-    const int min = 0;
-    const int max = 10000;
-    int val = (QRandomGenerator::global()->bounded((max - min + 1)) + min);
-    qDebug() << "randomize(" << min << "," << max << ") =" << val;
-    setNumber(val);
+    if(m_mpdController->runPrevious()) 
+    {
+        emit titleChanged();
+        emit artistChanged();
+    }
+}
+
+void MPDItem::togglePlay() 
+{
+    m_mpdController->togglePlay();
 }
