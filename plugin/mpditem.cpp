@@ -6,9 +6,13 @@
 
 MPDItem::MPDItem(QObject *parent)
     : QObject(parent)
+    , m_updateStats(parent)
     , m_number(0)
+
 {
     m_mpdController = std::make_unique<MPDController>();
+    connect(&m_updateStats, &QTimer::timeout, this, &MPDItem::updateStats);
+    m_updateStats.start(1000);
 }
 
 QString MPDItem::getTitle() const 
@@ -34,6 +38,24 @@ bool MPDItem::isConnected() const
     return m_mpdController->isConnected();
 }
 
+float MPDItem::getPlayedTime() const 
+{
+    // TODO: improve handling for this (make member and error)
+    if (!m_mpdController->isConnected())
+    {
+        return 0;
+    }
+
+    const auto elapsedTime = m_mpdController->getElapsedTime();
+    const auto totalDuration = m_mpdController->getSongDuration();
+    if (!elapsedTime.has_value() || !totalDuration.has_value())
+    {
+        return 0;
+    }
+    const float percentage = static_cast<float>((*elapsedTime).count())/((*totalDuration).count());
+    return percentage * 100; 
+}
+
 void MPDItem::nextSong() 
 {
     if(m_mpdController->runNext())
@@ -55,4 +77,10 @@ void MPDItem::previousSong()
 void MPDItem::togglePlay() 
 {
     m_mpdController->togglePlay();
+}
+
+void MPDItem::updateStats()
+{
+    getPlayedTime();
+    emit playedTimeChanged();
 }

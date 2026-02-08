@@ -30,7 +30,25 @@ PlasmoidItem{
         }
 
         // current playback time of song
+        Row {
+            id: timeRow
 
+            PlasmaComponents.Label {
+                id: timePlayed
+            }
+
+            PlasmaComponents.Slider {
+                id: timeSlider
+                from: 0
+                to: 100
+                value: mpdItem.percentagePlayed 
+            }
+
+            PlasmaComponents.Label {
+                id: timeTotal 
+            }
+
+        }
         // buttons to toggle play/pause
         // and select prev or next song
         Row {

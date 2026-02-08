@@ -3,6 +3,7 @@
 #include <mpd/client.h>
 
 #include <iostream>
+#include <mpd/song.h>
 #include <mpd/status.h>
 #include <string>
 
@@ -102,4 +103,42 @@ bool MPDController::togglePlay()
         return mpd_run_pause(m_mpdConnection, true);
     }
     return false;
+}
+
+std::optional<std::chrono::milliseconds> MPDController::getElapsedTime()
+{
+    if (!m_connected)
+    {
+        return std::nullopt;
+    }
+
+    auto* status = mpd_run_status(m_mpdConnection);
+    if (status == nullptr) 
+    {
+        return std::nullopt;
+    }
+
+    const auto elapsed = mpd_status_get_elapsed_ms(status);
+    return {std::chrono::milliseconds(elapsed)};
+}
+
+std::optional<std::chrono::milliseconds> MPDController::getSongDuration() 
+{
+    if (!m_connected)
+    {
+        return std::nullopt;
+    }
+
+    auto* song = mpd_run_current_song(m_mpdConnection);
+    if (song == nullptr) 
+    {
+        return std::nullopt;
+    }
+
+    const auto duration = mpd_song_get_duration_ms(song);
+    if (duration <= 0)
+    {
+        return std::nullopt;
+    }
+    return {std::chrono::milliseconds(duration)};
 }
