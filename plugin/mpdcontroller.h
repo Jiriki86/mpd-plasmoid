@@ -1,6 +1,7 @@
 #pragma once
 #include <chrono>
 #include <mpd/client.h>
+#include <Wrappers.h>
 
 #include <string>
 
@@ -11,7 +12,6 @@
 class MPDController {
 public:
   MPDController();
-  ~MPDController();
 
   /**
    * returns true if connected to mpd
@@ -57,6 +57,6 @@ public:
 private:
   std::string getSongTag(mpd_tag_type tag) const;
 
-  mpd_connection *m_mpdConnection = nullptr;
+  ConnectionWrapper m_mpdConnection; 
   bool m_connected = false;
 };
