@@ -84,3 +84,9 @@ void MPDItem::updateStats()
     getPlayedTime();
     emit playedTimeChanged();
 }
+
+
+void MPDItem::songPosition(qreal percentage) 
+{
+    m_mpdController->setPlaybackPosition(static_cast<float>(percentage) / 100.);
+}

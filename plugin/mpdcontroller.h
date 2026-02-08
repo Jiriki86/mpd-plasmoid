@@ -48,11 +48,18 @@ public:
    * get elapsed time of currently played song
    */
   std::optional<std::chrono::milliseconds> getElapsedTime();
+  
   // get total length of song from song struct
   /**
    * get total length of current song
    */
   std::optional<std::chrono::milliseconds> getSongDuration();
+
+  /**
+   * set playback position in the currently played track
+   * @param percentage position in percent of total song duration
+   */
+  void setPlaybackPosition(float percentage);
 
 private:
   std::string getSongTag(mpd_tag_type tag) const;

@@ -99,3 +99,20 @@ std::optional<std::chrono::milliseconds> MPDController::getSongDuration() {
   }
   return {std::chrono::milliseconds(duration)};
 }
+
+void MPDController::setPlaybackPosition(float percentage) {
+  if (!m_connected) {
+    return;
+  }
+
+  const auto songDuration = getSongDuration();
+  if (!songDuration.has_value()) {
+    return;
+  }
+
+  const auto position = percentage * songDuration.value();
+  mpd_run_seek_current(
+      m_mpdConnection.get(),
+      std::chrono::duration_cast<std::chrono::seconds>(position).count(),
+      false);
+}

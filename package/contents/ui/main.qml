@@ -42,6 +42,10 @@ PlasmoidItem{
                 from: 0
                 to: 100
                 value: mpdItem.percentagePlayed 
+                
+                onMoved: {
+                    mpdItem.songPosition(value)   
+                }
             }
 
             PlasmaComponents.Label {

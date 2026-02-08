@@ -25,6 +25,7 @@ class MPDItem : public QObject
     Q_INVOKABLE void nextSong();
     Q_INVOKABLE void previousSong();
     Q_INVOKABLE void togglePlay();
+    Q_INVOKABLE void songPosition(qreal percentage);
 
 signals:
     void titleChanged();
