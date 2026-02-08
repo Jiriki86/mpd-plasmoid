@@ -35,13 +35,14 @@ PlasmoidItem{
 
             PlasmaComponents.Label {
                 id: timePlayed
+                text: Math.floor(mpdItem.playedTime / 60) + ":" + mpdItem.playedTime % 60
             }
 
             PlasmaComponents.Slider {
                 id: timeSlider
                 from: 0
                 to: 100
-                value: mpdItem.percentagePlayed 
+                value: (100. * mpdItem.playedTime)/mpdItem.duration 
                 
                 onMoved: {
                     mpdItem.songPosition(value)   
@@ -50,6 +51,7 @@ PlasmoidItem{
 
             PlasmaComponents.Label {
                 id: timeTotal 
+                text: Math.floor(mpdItem.duration / 60) + ":" + mpdItem.duration % 60
             }
 
         }

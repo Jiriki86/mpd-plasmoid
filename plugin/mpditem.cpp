@@ -7,53 +7,37 @@
 MPDItem::MPDItem(QObject *parent)
     : QObject(parent)
     , m_updateStats(parent)
-    , m_number(0)
-
 {
     m_mpdController = std::make_unique<MPDController>();
+    updateStats();
+
     connect(&m_updateStats, &QTimer::timeout, this, &MPDItem::updateStats);
     m_updateStats.start(1000);
 }
 
-QString MPDItem::getTitle() const 
+QString MPDItem::getTitle() const
 {
-    if (m_mpdController->isConnected())
-    {
-        return QString::fromStdString(m_mpdController->getCurrentTitle());
-    }
-    return "";
+    return m_title;
 }
 
 QString MPDItem::getArtist() const 
 {
-    if (m_mpdController->isConnected())
-    {
-        return QString::fromStdString(m_mpdController->getCurrentArtist());
-    }
-    return "";
+    return m_artist;
+}
+
+int MPDItem::getPlayedTime() const 
+{
+    return m_playedTime;
+}
+
+int MPDItem::getDuration() const
+{
+    return m_duration;
 }
 
 bool MPDItem::isConnected() const 
 {
     return m_mpdController->isConnected();
-}
-
-float MPDItem::getPlayedTime() const 
-{
-    // TODO: improve handling for this (make member and error)
-    if (!m_mpdController->isConnected())
-    {
-        return 0;
-    }
-
-    const auto elapsedTime = m_mpdController->getElapsedTime();
-    const auto totalDuration = m_mpdController->getSongDuration();
-    if (!elapsedTime.has_value() || !totalDuration.has_value())
-    {
-        return 0;
-    }
-    const float percentage = static_cast<float>((*elapsedTime).count())/((*totalDuration).count());
-    return percentage * 100; 
 }
 
 void MPDItem::nextSong() 
@@ -81,8 +65,9 @@ void MPDItem::togglePlay()
 
 void MPDItem::updateStats()
 {
-    getPlayedTime();
-    emit playedTimeChanged();
+    updateTitle();
+    updateArtist();
+    updatePlayedTime();
 }
 
 
@@ -90,3 +75,62 @@ void MPDItem::songPosition(qreal percentage)
 {
     m_mpdController->setPlaybackPosition(static_cast<float>(percentage) / 100.);
 }
+
+
+void MPDItem::updateTitle() 
+{
+    if (!m_mpdController->isConnected())
+    {
+        return;    
+    }
+
+    const auto title = QString::fromStdString(m_mpdController->getCurrentTitle());
+    if (title != m_title) 
+    {
+        m_title = title;
+        emit titleChanged();
+    }
+}
+
+
+void MPDItem::updateArtist()
+{
+    if (!m_mpdController->isConnected())
+    {
+        return;
+    }
+
+    const auto artist = QString::fromStdString(m_mpdController->getCurrentArtist());
+    if (artist != m_artist)
+    {
+        m_artist = artist;
+        emit artistChanged();
+    }
+}
+
+void MPDItem::updatePlayedTime() 
+{
+    if (!m_mpdController->isConnected())
+    {
+        return;
+    }
+
+    const auto playedTime = m_mpdController->getElapsedTime();
+    const auto totalDuration = m_mpdController->getSongDuration();
+    if (!playedTime.has_value() || !totalDuration.has_value())
+    {
+        return;
+    }
+
+    if (m_duration != (totalDuration->count() / 1000))
+    {
+        m_duration = totalDuration->count() / 1000;
+        emit durationChanged();
+    }
+
+    if (m_playedTime != (playedTime->count() / 1000)) {
+        m_playedTime = playedTime->count() / 1000;
+        emit playedTimeChanged();
+    }
+}
+
