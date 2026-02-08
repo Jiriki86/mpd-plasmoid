@@ -32,6 +32,7 @@ PlasmoidItem{
         // current playback time of song
         Row {
             id: timeRow
+            anchors.horizontalCenter: column.horizontalCenter
 
             PlasmaComponents.Label {
                 id: timePlayed
@@ -64,25 +65,25 @@ PlasmoidItem{
             PlasmaComponents.Button {
                 id: prev
 
-                text: "Prev"
                 enabled: mpdItem.mpdConnected
                 onClicked: mpdItem.previousSong()
+                icon.name: "media-skip-backward"
             }
 
             PlasmaComponents.Button {
                 id: play 
 
-                text: "Play"
                 enabled: mpdItem.mpdConnected
                 onClicked: mpdItem.togglePlay()
+                icon.name: mpdItem.playing ? "media-playback-pause": "media-play"
             }
             
             PlasmaComponents.Button {
                 id: next 
 
-                text: "next"
                 enabled: mpdItem.mpdConnected
                 onClicked: mpdItem.nextSong()
+                icon.name: "media-skip-forward"
             }
 
         }

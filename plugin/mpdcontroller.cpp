@@ -116,3 +116,17 @@ void MPDController::setPlaybackPosition(float percentage) {
       std::chrono::duration_cast<std::chrono::seconds>(position).count(),
       false);
 }
+
+bool MPDController::getPlaying() {
+  if (!m_connected) {
+    return false;
+  }
+
+  auto status = makeStatus(m_mpdConnection.get());
+  if (status == nullptr) {
+    return false;
+  }
+
+  const auto state = mpd_status_get_state(status.get());
+  return state == MPD_STATE_PLAY;
+}

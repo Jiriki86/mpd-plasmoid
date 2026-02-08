@@ -35,6 +35,11 @@ int MPDItem::getDuration() const
     return m_duration;
 }
 
+bool MPDItem::getPlaying() const
+{
+    return m_playing;
+}
+
 bool MPDItem::isConnected() const 
 {
     return m_mpdController->isConnected();
@@ -61,12 +66,14 @@ void MPDItem::previousSong()
 void MPDItem::togglePlay() 
 {
     m_mpdController->togglePlay();
+    updatePlayState();
 }
 
 void MPDItem::updateStats()
 {
     updateTitle();
     updateArtist();
+    updatePlayState();
     updatePlayedTime();
 }
 
@@ -105,6 +112,21 @@ void MPDItem::updateArtist()
     {
         m_artist = artist;
         emit artistChanged();
+    }
+}
+
+void MPDItem::updatePlayState() 
+{
+    if (!m_mpdController->isConnected())
+    {
+        return;
+    }
+
+    const auto playing = m_mpdController->getPlaying();
+    if (playing != m_playing)
+    {
+        m_playing = playing;
+        emit playingChanged();
     }
 }
 

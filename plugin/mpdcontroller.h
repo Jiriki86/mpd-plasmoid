@@ -61,6 +61,11 @@ public:
    */
   void setPlaybackPosition(float percentage);
 
+  /**
+   * flag indicating the mpd is playing a song or is paused
+   */
+  bool getPlaying();
+
 private:
   std::string getSongTag(mpd_tag_type tag) const;
 
