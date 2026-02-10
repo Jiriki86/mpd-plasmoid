@@ -4,155 +4,123 @@
 #include <QObject>
 #include <QRandomGenerator>
 
-MPDItem::MPDItem(QObject *parent)
-    : QObject(parent)
-    , m_updateStats(parent)
-{
-    m_mpdController = std::make_unique<MPDController>();
-    updateStats();
+MPDItem::MPDItem(QObject *parent) : QObject(parent), m_updateStats(parent) {
+  m_mpdController = std::make_unique<MPDController>();
+  updateStats();
+  updateAlbumArt();
 
-    connect(&m_updateStats, &QTimer::timeout, this, &MPDItem::updateStats);
-    m_updateStats.start(1000);
+  connect(&m_updateStats, &QTimer::timeout, this, &MPDItem::updateStats);
+  connect(this, &MPDItem::artistChanged, this, &MPDItem::updateAlbumArt);
+  connect(this, &MPDItem::titleChanged, this, &MPDItem::updateAlbumArt);
+  m_updateStats.start(1000);
 }
 
-QString MPDItem::getTitle() const
-{
-    return m_title;
+QString MPDItem::getTitle() const { return m_title; }
+
+QString MPDItem::getArtist() const { return m_artist; }
+
+int MPDItem::getPlayedTime() const { return m_playedTime; }
+
+int MPDItem::getDuration() const { return m_duration; }
+
+bool MPDItem::getPlaying() const { return m_playing; }
+
+QImage MPDItem::getAlbumArt() const { return m_albumArt; }
+
+bool MPDItem::isConnected() const { return m_mpdController->isConnected(); }
+
+void MPDItem::nextSong() {
+  if (m_mpdController->runNext()) {
+    emit titleChanged();
+    emit artistChanged();
+  }
 }
 
-QString MPDItem::getArtist() const 
-{
-    return m_artist;
+void MPDItem::previousSong() {
+  if (m_mpdController->runPrevious()) {
+    emit titleChanged();
+    emit artistChanged();
+  }
 }
 
-int MPDItem::getPlayedTime() const 
-{
-    return m_playedTime;
+void MPDItem::togglePlay() {
+  m_mpdController->togglePlay();
+  updatePlayState();
 }
 
-int MPDItem::getDuration() const
-{
-    return m_duration;
+void MPDItem::updateStats() {
+  updateTitle();
+  updateArtist();
+  updatePlayState();
+  updatePlayedTime();
 }
 
-bool MPDItem::getPlaying() const
-{
-    return m_playing;
+void MPDItem::updateAlbumArt() {
+  const auto artData = m_mpdController->readAlbumArt();
+  m_albumArt = QImage::fromData(QByteArray::fromRawData(
+      reinterpret_cast<const char *>(artData->data()), artData->size()));
+  emit albumArtChanged();
 }
 
-bool MPDItem::isConnected() const 
-{
-    return m_mpdController->isConnected();
+void MPDItem::songPosition(qreal percentage) {
+  m_mpdController->setPlaybackPosition(static_cast<float>(percentage) / 100.);
 }
 
-void MPDItem::nextSong() 
-{
-    if(m_mpdController->runNext())
-    {
-        emit titleChanged();
-        emit artistChanged();
-    }
+void MPDItem::updateTitle() {
+  if (!m_mpdController->isConnected()) {
+    return;
+  }
+
+  const auto title = QString::fromStdString(m_mpdController->getCurrentTitle());
+  if (title != m_title) {
+    m_title = title;
+    emit titleChanged();
+  }
 }
 
-void MPDItem::previousSong() 
-{
-    if(m_mpdController->runPrevious()) 
-    {
-        emit titleChanged();
-        emit artistChanged();
-    }
+void MPDItem::updateArtist() {
+  if (!m_mpdController->isConnected()) {
+    return;
+  }
+
+  const auto artist =
+      QString::fromStdString(m_mpdController->getCurrentArtist());
+  if (artist != m_artist) {
+    m_artist = artist;
+    emit artistChanged();
+  }
 }
 
-void MPDItem::togglePlay() 
-{
-    m_mpdController->togglePlay();
-    updatePlayState();
+void MPDItem::updatePlayState() {
+  if (!m_mpdController->isConnected()) {
+    return;
+  }
+
+  const auto playing = m_mpdController->getPlaying();
+  if (playing != m_playing) {
+    m_playing = playing;
+    emit playingChanged();
+  }
 }
 
-void MPDItem::updateStats()
-{
-    updateTitle();
-    updateArtist();
-    updatePlayState();
-    updatePlayedTime();
+void MPDItem::updatePlayedTime() {
+  if (!m_mpdController->isConnected()) {
+    return;
+  }
+
+  const auto playedTime = m_mpdController->getElapsedTime();
+  const auto totalDuration = m_mpdController->getSongDuration();
+  if (!playedTime.has_value() || !totalDuration.has_value()) {
+    return;
+  }
+
+  if (m_duration != (totalDuration->count() / 1000)) {
+    m_duration = totalDuration->count() / 1000;
+    emit durationChanged();
+  }
+
+  if (m_playedTime != (playedTime->count() / 1000)) {
+    m_playedTime = playedTime->count() / 1000;
+    emit playedTimeChanged();
+  }
 }
-
-
-void MPDItem::songPosition(qreal percentage) 
-{
-    m_mpdController->setPlaybackPosition(static_cast<float>(percentage) / 100.);
-}
-
-
-void MPDItem::updateTitle() 
-{
-    if (!m_mpdController->isConnected())
-    {
-        return;    
-    }
-
-    const auto title = QString::fromStdString(m_mpdController->getCurrentTitle());
-    if (title != m_title) 
-    {
-        m_title = title;
-        emit titleChanged();
-    }
-}
-
-
-void MPDItem::updateArtist()
-{
-    if (!m_mpdController->isConnected())
-    {
-        return;
-    }
-
-    const auto artist = QString::fromStdString(m_mpdController->getCurrentArtist());
-    if (artist != m_artist)
-    {
-        m_artist = artist;
-        emit artistChanged();
-    }
-}
-
-void MPDItem::updatePlayState() 
-{
-    if (!m_mpdController->isConnected())
-    {
-        return;
-    }
-
-    const auto playing = m_mpdController->getPlaying();
-    if (playing != m_playing)
-    {
-        m_playing = playing;
-        emit playingChanged();
-    }
-}
-
-void MPDItem::updatePlayedTime() 
-{
-    if (!m_mpdController->isConnected())
-    {
-        return;
-    }
-
-    const auto playedTime = m_mpdController->getElapsedTime();
-    const auto totalDuration = m_mpdController->getSongDuration();
-    if (!playedTime.has_value() || !totalDuration.has_value())
-    {
-        return;
-    }
-
-    if (m_duration != (totalDuration->count() / 1000))
-    {
-        m_duration = totalDuration->count() / 1000;
-        emit durationChanged();
-    }
-
-    if (m_playedTime != (playedTime->count() / 1000)) {
-        m_playedTime = playedTime->count() / 1000;
-        emit playedTimeChanged();
-    }
-}
-

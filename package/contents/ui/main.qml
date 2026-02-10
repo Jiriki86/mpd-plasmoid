@@ -20,7 +20,17 @@ PlasmoidItem{
         anchors.fill: parent
 
         // album art if available
-        
+        MpdClient.AlbumArtImage {
+            id: albumArt
+            height: 50
+            width: 50
+            
+            Connections {
+                target: mpdItem
+                function onAlbumArtChanged(){ albumArt.image = mpdItem.albumart }
+            }
+        }
+
         // artist and title
         PlasmaComponents.Label {
             text: mpdItem.artist

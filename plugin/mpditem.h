@@ -2,6 +2,7 @@
 #include "mpdcontroller.h"
 
 #include <QObject>
+#include <QImage>
 #include <QTimer>
 
 class MPDItem : public QObject
@@ -13,6 +14,7 @@ class MPDItem : public QObject
     Q_PROPERTY(int duration READ getDuration NOTIFY durationChanged)
     Q_PROPERTY(int playedTime READ getPlayedTime NOTIFY playedTimeChanged)
     Q_PROPERTY(bool playing READ getPlaying NOTIFY playingChanged)
+    Q_PROPERTY(QImage albumart READ getAlbumArt NOTIFY albumArtChanged)
     Q_PROPERTY(bool mpdConnected READ isConnected CONSTANT)
 
 public:
@@ -24,6 +26,7 @@ public:
     int getPlayedTime() const;
     int getDuration() const;
     bool getPlaying() const;
+    QImage getAlbumArt() const;
 
     bool isConnected() const;
 
@@ -38,9 +41,11 @@ signals:
     void durationChanged();
     void playedTimeChanged();
     void playingChanged();
+    void albumArtChanged();
 
 private slots:
     void updateStats();
+    void updateAlbumArt();
 
 private:
     void updateTitle();
@@ -53,6 +58,7 @@ private:
     int m_duration = 0;
     int m_playedTime = 0;
     bool m_playing = false;
+    QImage m_albumArt;
     QTimer m_updateStats;
 
     std::unique_ptr<MPDController> m_mpdController = nullptr;

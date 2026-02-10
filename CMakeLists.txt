@@ -12,7 +12,9 @@ set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
 
 find_package(Qt6 REQUIRED COMPONENTS
     Core
+    Gui
     Qml
+    Quick
 )
 
 # through the plasma-workspace package

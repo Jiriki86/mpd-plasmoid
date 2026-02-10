@@ -1,9 +1,10 @@
 #pragma once
+#include <Wrappers.h>
 #include <chrono>
 #include <mpd/client.h>
-#include <Wrappers.h>
 
 #include <string>
+#include <vector>
 
 /**
  * controller for mpd music player daemon
@@ -48,7 +49,7 @@ public:
    * get elapsed time of currently played song
    */
   std::optional<std::chrono::milliseconds> getElapsedTime();
-  
+
   // get total length of song from song struct
   /**
    * get total length of current song
@@ -66,9 +67,11 @@ public:
    */
   bool getPlaying();
 
+  std::optional<std::vector<unsigned char>> readAlbumArt();
+
 private:
   std::string getSongTag(mpd_tag_type tag) const;
 
-  ConnectionWrapper m_mpdConnection; 
+  ConnectionWrapper m_mpdConnection;
   bool m_connected = false;
 };

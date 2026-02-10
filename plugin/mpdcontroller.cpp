@@ -1,9 +1,11 @@
 #include "mpdcontroller.h"
 
+#include <algorithm>
 #include <mpd/client.h>
 #include <mpd/song.h>
 #include <mpd/status.h>
 
+#include <array>
 #include <string>
 
 // TODO: split into controller and model
@@ -130,3 +132,51 @@ bool MPDController::getPlaying() {
   const auto state = mpd_status_get_state(status.get());
   return state == MPD_STATE_PLAY;
 }
+
+std::optional<std::vector<unsigned char>> MPDController::readAlbumArt() 
+{
+    std::vector<unsigned char> result;
+    // read the URI of the album art
+    if (!m_connected) {
+        return std::nullopt;
+    }
+
+    auto song = makeSong(m_mpdConnection.get());
+    if (song == nullptr) {
+        return std::nullopt;
+    }
+
+    const char* uri = mpd_song_get_uri(song.get());
+    if (uri == nullptr)
+    {
+        return std::nullopt;
+    }
+
+    unsigned offset = 0;
+    int status = 1;
+    std::vector<unsigned char> imageBuffer;
+    while (status > 0) 
+    {
+        std::array<unsigned char, 8192> buffer;
+        status = mpd_run_albumart(m_mpdConnection.get(), uri, offset, buffer.data(), buffer.size());
+        if (status < -1)
+        {
+            std::cerr << "error receiving album art" << std::endl;
+            return std::nullopt;
+        }
+
+        if (imageBuffer.size() + status < 32 * 8192)
+        {
+            std::copy(buffer.begin(), buffer.begin() + status, std::back_inserter(imageBuffer));
+            offset += status;
+        }
+        else 
+        {
+            std::cerr << "image buffer overflow" << std::endl;
+            return std::nullopt;
+        }
+    }
+    
+    return imageBuffer;
+}
+
