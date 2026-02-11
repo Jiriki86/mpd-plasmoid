@@ -9,8 +9,13 @@ PlasmoidItem{
 
     id: mpdPlasmoid
     objectName: "mpdPlasmoid"
-    width: 400
-    height: 200 
+    implicitWidth: column.implicitWidth
+    implicitHeight: column.implicitHeight
+
+    Layout.minimumWidth: column.implicitWidth
+    Layout.minimumHeight: column.implicitHeight
+    Layout.preferredWidth: column.implicitWidth
+    Layout.preferredHeight: column.implicitHeight 
 
     MpdClient.MPDItem {
         id: mpdItem
@@ -22,6 +27,7 @@ PlasmoidItem{
         spacing: 10
 
         RowLayout {
+            id: artAndTitleRow
             spacing: 10
 
             // album art if available
@@ -31,7 +37,6 @@ PlasmoidItem{
                 Layout.minimumHeight: 50
                 Layout.preferredWidth: 100
                 Layout.preferredHeight: 100
-                Layout.fillWidth: true
 
                 Connections {
                     target: mpdItem
@@ -41,9 +46,9 @@ PlasmoidItem{
 
             Column {
                 // artist and title
-                Layout.fillWidth: true
                 Layout.minimumWidth: 50
-                Layout.minimumHeight: 50
+                Layout.preferredWidth: 200
+                Layout.fillWidth: true
 
                 PlasmaComponents.Label {
                     text: mpdItem.artist
@@ -59,8 +64,10 @@ PlasmoidItem{
         } // art and title/artist row
 
         // current playback time of song
-        Row {
+        RowLayout {
             id: timeRow
+            spacing: 5
+            Layout.alignment: Qt.AlignHCenter
 
             function formatTime(time)
             {
@@ -73,11 +80,13 @@ PlasmoidItem{
 
             PlasmaComponents.Label {
                 id: timePlayed
+                Layout.minimumWidth: 50
                 text: timeRow.formatTime(mpdItem.playedTime) 
             }
 
             PlasmaComponents.Slider {
                 id: timeSlider
+                Layout.minimumWidth: 50
                 from: 0
                 to: 100
                 value: (100. * mpdItem.playedTime)/mpdItem.duration 
@@ -89,17 +98,22 @@ PlasmoidItem{
 
             PlasmaComponents.Label {
                 id: timeTotal 
+                Layout.minimumWidth: 50
                 text: timeRow.formatTime(mpdItem.duration)
             }
         } // playback position
 
         // buttons to toggle play/pause
         // and select prev or next song
-        Row {
+        RowLayout {
             id: controlRow
+            spacing: 5
+            Layout.alignment: Qt.AlignHCenter
 
             PlasmaComponents.Button {
                 id: prev
+                Layout.minimumWidth: 50
+                Layout.maximumWidth: 50
 
                 enabled: mpdItem.mpdConnected
                 onClicked: mpdItem.previousSong()
@@ -108,6 +122,8 @@ PlasmoidItem{
 
             PlasmaComponents.Button {
                 id: play 
+                Layout.minimumWidth: 50
+                Layout.maximumWidth: 50
 
                 enabled: mpdItem.mpdConnected
                 onClicked: mpdItem.togglePlay()
@@ -116,6 +132,8 @@ PlasmoidItem{
             
             PlasmaComponents.Button {
                 id: next 
+                Layout.minimumWidth: 50
+                Layout.maximumWidth: 50
 
                 enabled: mpdItem.mpdConnected
                 onClicked: mpdItem.nextSong()
@@ -123,5 +141,4 @@ PlasmoidItem{
             }
         } // song control row
     }
-
 }
