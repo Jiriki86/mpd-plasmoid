@@ -6,8 +6,6 @@
 
 MPDItem::MPDItem(QObject *parent) : QObject(parent), m_updateStats(parent) {
   m_mpdController = std::make_unique<MPDController>();
-  updateStats();
-  updateAlbumArt();
 
   connect(&m_updateStats, &QTimer::timeout, this, &MPDItem::updateStats);
   connect(this, &MPDItem::artistChanged, this, &MPDItem::updateAlbumArt);
@@ -53,6 +51,10 @@ void MPDItem::updateStats() {
   updateArtist();
   updatePlayState();
   updatePlayedTime();
+  if (!m_initialArtSet) {
+    updateAlbumArt();
+    m_initialArtSet = true;
+  }
 }
 
 void MPDItem::updateAlbumArt() {

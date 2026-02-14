@@ -61,5 +61,6 @@ private:
     QImage m_albumArt;
     QTimer m_updateStats;
 
+    bool m_initialArtSet = false;
     std::unique_ptr<MPDController> m_mpdController = nullptr;
 };
