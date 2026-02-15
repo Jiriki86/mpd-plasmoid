@@ -15,7 +15,7 @@ class MPDItem : public QObject
     Q_PROPERTY(int playedTime READ getPlayedTime NOTIFY playedTimeChanged)
     Q_PROPERTY(bool playing READ getPlaying NOTIFY playingChanged)
     Q_PROPERTY(QImage albumart READ getAlbumArt NOTIFY albumArtChanged)
-    Q_PROPERTY(bool mpdConnected READ isConnected CONSTANT)
+    Q_PROPERTY(bool mpdConnected READ isConnected NOTIFY mpdConnectedChanged)
 
 public:
     explicit MPDItem(QObject *parent = nullptr);
@@ -42,6 +42,7 @@ signals:
     void playedTimeChanged();
     void playingChanged();
     void albumArtChanged();
+    void mpdConnectedChanged();
 
 private slots:
     void updateStats();
@@ -52,6 +53,7 @@ private:
     void updateArtist();
     void updatePlayState();
     void updatePlayedTime();
+    void updateConnectionState();
 
     QString m_title;
     QString m_artist;
@@ -62,5 +64,6 @@ private:
     QTimer m_updateStats;
 
     bool m_initialArtSet = false;
+    bool m_lastConnected = false;
     std::unique_ptr<MPDController> m_mpdController = nullptr;
 };

@@ -72,7 +72,9 @@ PlasmoidItem{
             function formatTime(time)
             {
                 var hours = Math.floor(time / (60 * 60))
+                var time = time - hours * 60 * 60
                 var minutes = Math.floor(time / 60)
+                var time = time - minutes * 60
                 var seconds = time % 60
                 return hours.toString().padStart(2, '0') + ":" + minutes.toString().padStart(2, '0') + ":" +
                     seconds.toString().padStart(2, '0')
@@ -87,12 +89,15 @@ PlasmoidItem{
             PlasmaComponents.Slider {
                 id: timeSlider
                 Layout.minimumWidth: 50
+                enabled: mpdItem.mpdConnected
                 from: 0
                 to: 100
-                value: (100. * mpdItem.playedTime)/mpdItem.duration 
+                value: mpdItem.duration > 0 ? (100. * mpdItem.playedTime) / mpdItem.duration : 0
                 
                 onMoved: {
-                    mpdItem.songPosition(value)   
+                    if (pressed){
+                        mpdItem.songPosition(value)   
+                    }
                 }
             }
 

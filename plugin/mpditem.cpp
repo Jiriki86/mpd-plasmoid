@@ -10,6 +10,7 @@ MPDItem::MPDItem(QObject *parent) : QObject(parent), m_updateStats(parent) {
   connect(&m_updateStats, &QTimer::timeout, this, &MPDItem::updateStats);
   connect(this, &MPDItem::artistChanged, this, &MPDItem::updateAlbumArt);
   connect(this, &MPDItem::titleChanged, this, &MPDItem::updateAlbumArt);
+  updateStats();
   m_updateStats.start(1000);
 }
 
@@ -47,25 +48,57 @@ void MPDItem::togglePlay() {
 }
 
 void MPDItem::updateStats() {
+  updateConnectionState();
+
+  if (!isConnected()) {
+    return;
+  }
+
   updateTitle();
   updateArtist();
   updatePlayState();
   updatePlayedTime();
-  if (!m_initialArtSet) {
-    updateAlbumArt();
-    m_initialArtSet = true;
-  }
 }
 
 void MPDItem::updateAlbumArt() {
+  if (!m_mpdController->isConnected()){
+      return;
+  }
+
   const auto artData = m_mpdController->readAlbumArt();
-  m_albumArt = QImage::fromData(QByteArray::fromRawData(
+  if (!artData.has_value()){
+      return;
+  }
+
+  const auto albumArt = QImage::fromData(QByteArray::fromRawData(
       reinterpret_cast<const char *>(artData->data()), artData->size()));
-  emit albumArtChanged();
+  if (albumArt != m_albumArt) {
+     m_albumArt = albumArt;
+     emit albumArtChanged();
+  }
 }
 
 void MPDItem::songPosition(qreal percentage) {
   m_mpdController->setPlaybackPosition(static_cast<float>(percentage) / 100.);
+}
+
+void MPDItem::updateConnectionState() {
+  const bool connected = m_mpdController->checkConnection();
+  if (connected != m_lastConnected) {
+    m_lastConnected = connected;
+    emit mpdConnectedChanged();
+  }
+
+  if (!connected) {
+    if (m_title != "Disconnected") {
+      m_title = "MPD server not running";
+      emit titleChanged();
+    }
+    if (!m_artist.isEmpty()) {
+      m_artist = "";
+      emit artistChanged();
+    }
+  }
 }
 
 void MPDItem::updateTitle() {
@@ -116,13 +149,15 @@ void MPDItem::updatePlayedTime() {
     return;
   }
 
-  if (m_duration != (totalDuration->count() / 1000)) {
-    m_duration = totalDuration->count() / 1000;
+  const auto durationSec = (totalDuration->count() / 1000); 
+  if (m_duration != durationSec && durationSec != 0) {
+    m_duration = durationSec;
     emit durationChanged();
   }
 
-  if (m_playedTime != (playedTime->count() / 1000)) {
-    m_playedTime = playedTime->count() / 1000;
+  const auto playedTimeSec = (playedTime->count() / 1000); 
+  if (m_playedTime != playedTimeSec) {
+    m_playedTime = playedTimeSec;
     emit playedTimeChanged();
   }
 }

@@ -18,6 +18,21 @@ MPDController::MPDController()
 
 bool MPDController::isConnected() const { return m_connected; }
 
+bool MPDController::checkConnection() {
+  if (m_connected) {
+    if (mpd_connection_get_error(m_mpdConnection.get()) != MPD_ERROR_SUCCESS) {
+      m_connected = false;
+    }
+  }
+
+  if (!m_connected) {
+    m_mpdConnection = makeConnection(nullptr, 0, 0);
+    m_connected = m_mpdConnection != nullptr;
+  }
+
+  return m_connected;
+}
+
 std::string MPDController::getCurrentTitle() const {
   return getSongTag(mpd_tag_type::MPD_TAG_TITLE);
 }
@@ -28,9 +43,10 @@ std::string MPDController::getCurrentArtist() const {
 
 std::string MPDController::getSongTag(mpd_tag_type tag) const {
   if (m_connected) {
-    auto *song = mpd_run_current_song(m_mpdConnection.get());
+    auto song = makeSong(m_mpdConnection.get());
     if (song != nullptr) {
-      return mpd_song_get_tag(song, tag, 0);
+      const char *value = mpd_song_get_tag(song.get(), tag, 0);
+      return value ? value : "";
     }
   }
   return "";

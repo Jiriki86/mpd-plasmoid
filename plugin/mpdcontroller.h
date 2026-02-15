@@ -20,6 +20,12 @@ public:
   bool isConnected() const;
 
   /**
+   * checks if connection is still alive and tries to reconnect if not
+   * @return true if connected
+   */
+  bool checkConnection();
+
+  /**
    * returns title of current song in playlist
    */
   std::string getCurrentTitle() const;
