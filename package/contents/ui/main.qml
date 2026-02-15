@@ -33,15 +33,11 @@ PlasmoidItem{
             // album art if available
             MpdClient.AlbumArtImage {
                 id: albumArt
+                image: mpdItem.albumart
                 Layout.minimumWidth: 50
                 Layout.minimumHeight: 50
                 Layout.preferredWidth: 100
                 Layout.preferredHeight: 100
-
-                Connections {
-                    target: mpdItem
-                    function onAlbumArtChanged(){ albumArt.image = mpdItem.albumart }
-                }
             }
 
             Column {
