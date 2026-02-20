@@ -5,8 +5,6 @@
 #include <QRandomGenerator>
 
 MPDItem::MPDItem(QObject *parent) : QObject(parent), m_updateStats(parent) {
-  m_mpdController = std::make_unique<MPDController>();
-
   connect(&m_updateStats, &QTimer::timeout, this, &MPDItem::updateStats);
   connect(this, &MPDItem::artistChanged, this, &MPDItem::updateAlbumArt);
   connect(this, &MPDItem::titleChanged, this, &MPDItem::updateAlbumArt);
@@ -26,28 +24,51 @@ bool MPDItem::getPlaying() const { return m_playing; }
 
 QImage MPDItem::getAlbumArt() const { return m_albumArt; }
 
-bool MPDItem::isConnected() const { return m_mpdController->isConnected(); }
+bool MPDItem::isConnected() const { 
+  if (m_mpdController == nullptr){
+      return false;
+  }  
+  return m_mpdController->isConnected();
+}
+
+QString MPDItem::getHost() const {
+    return m_host;
+}
+
+int MPDItem::getPort() const {
+    return m_port;
+}
 
 void MPDItem::nextSong() {
-  if (m_mpdController->runNext()) {
+  if (m_mpdController != nullptr && m_mpdController->runNext()) {
     emit titleChanged();
     emit artistChanged();
   }
 }
 
 void MPDItem::previousSong() {
-  if (m_mpdController->runPrevious()) {
+  if (m_mpdController != nullptr && m_mpdController->runPrevious()) {
     emit titleChanged();
     emit artistChanged();
   }
 }
 
 void MPDItem::togglePlay() {
+  if (m_mpdController == nullptr){
+      return;
+  }  
   m_mpdController->togglePlay();
   updatePlayState();
 }
 
+void MPDItem::initConnection() {
+  m_mpdController = std::make_unique<MPDController>(m_host.toStdString(), m_port);
+}
+
 void MPDItem::updateStats() {
+  if (m_mpdController == nullptr){
+      return;
+  }  
   updateConnectionState();
 
   if (!isConnected()) {
@@ -61,6 +82,9 @@ void MPDItem::updateStats() {
 }
 
 void MPDItem::updateAlbumArt() {
+  if (m_mpdController == nullptr){
+      return;
+  }  
   if (!m_mpdController->isConnected()){
       return;
   }
@@ -79,7 +103,31 @@ void MPDItem::updateAlbumArt() {
 }
 
 void MPDItem::songPosition(qreal percentage) {
+  if (m_mpdController == nullptr){
+      return;
+  }  
   m_mpdController->setPlaybackPosition(static_cast<float>(percentage) / 100.);
+}
+
+void MPDItem::setHost(const QString& host) {
+    if (m_host != host){
+        m_host = host;
+        changeConnection();
+        emit hostChanged();
+    }
+}
+
+void MPDItem::setPort(int port){
+    if (m_port != port) {
+        m_port = port;
+        changeConnection();
+        emit portChanged();
+    }
+}
+
+void MPDItem::changeConnection(){
+    m_mpdController.reset();
+    m_mpdController = std::make_unique<MPDController>(m_host.toStdString(), m_port);
 }
 
 void MPDItem::updateConnectionState() {
@@ -102,6 +150,9 @@ void MPDItem::updateConnectionState() {
 }
 
 void MPDItem::updateTitle() {
+  if (m_mpdController == nullptr){
+      return;
+  }  
   if (!m_mpdController->isConnected()) {
     return;
   }
@@ -114,6 +165,9 @@ void MPDItem::updateTitle() {
 }
 
 void MPDItem::updateArtist() {
+  if (m_mpdController == nullptr){
+      return;
+  }  
   if (!m_mpdController->isConnected()) {
     return;
   }
@@ -127,6 +181,9 @@ void MPDItem::updateArtist() {
 }
 
 void MPDItem::updatePlayState() {
+  if (m_mpdController == nullptr){
+      return;
+  }  
   if (!m_mpdController->isConnected()) {
     return;
   }
@@ -139,6 +196,9 @@ void MPDItem::updatePlayState() {
 }
 
 void MPDItem::updatePlayedTime() {
+  if (m_mpdController == nullptr){
+      return;
+  }  
   if (!m_mpdController->isConnected()) {
     return;
   }

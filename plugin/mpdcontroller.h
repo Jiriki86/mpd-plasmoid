@@ -13,6 +13,7 @@
 class MPDController {
 public:
   MPDController();
+  MPDController(const std::string& host, int port);
 
   /**
    * returns true if connected to mpd

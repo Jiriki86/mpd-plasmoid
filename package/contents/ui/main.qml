@@ -19,6 +19,12 @@ PlasmoidItem{
 
     MpdClient.MPDItem {
         id: mpdItem
+        host: plasmoid.configuration.host
+        port: plasmoid.configuration.port
+
+        Component.onCompleted: {
+            initConnection()
+        }
     }
 
     ColumnLayout {

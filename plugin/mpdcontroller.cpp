@@ -8,11 +8,13 @@
 #include <array>
 #include <string>
 
-// TODO: split into controller and model
-// TODO: get state of playback at beginning
-
 MPDController::MPDController()
     : m_mpdConnection(makeConnection(nullptr, 0, 0)) {
+  m_connected = m_mpdConnection != nullptr;
+}
+
+MPDController::MPDController(const std::string& host, int port)
+    : m_mpdConnection(makeConnection(host.c_str(), port, 0)) {
   m_connected = m_mpdConnection != nullptr;
 }
 
@@ -23,11 +25,6 @@ bool MPDController::checkConnection() {
     if (mpd_connection_get_error(m_mpdConnection.get()) != MPD_ERROR_SUCCESS) {
       m_connected = false;
     }
-  }
-
-  if (!m_connected) {
-    m_mpdConnection = makeConnection(nullptr, 0, 0);
-    m_connected = m_mpdConnection != nullptr;
   }
 
   return m_connected;
